@@ -9,7 +9,9 @@
 - License: MIT
 
 This project respects the original contributions of skyecodes and continues development, maintenance, and improvements in accordance with the MIT License.
-![Uploading a6f343b129560b9a953f05e0c00ab148.png…]()
+
+<img width="2560" height="1380" alt="a6f343b129560b9a953f05e0c00ab148" src="https://github.com/user-attachments/assets/90f9f349-9bbf-4cee-b4f1-862b95d785ef" />
+
 
 Since the original project is no longer maintained, this fork aims to provide compatibility with additional Minecraft versions and improve existing functionality.
 
