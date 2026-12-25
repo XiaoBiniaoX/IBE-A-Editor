@@ -1,5 +1,10 @@
 # IBE-A-Editor
 
+https://img.shields.io/badge/License-MIT-%2300CED1?style=flat-square&labelColor=9F9F9F
+
+https://img.shields.io/badge/Minecraft-1.12.2_%2F_1.20.1_%2F_1.21.1_%2F_26.2_%2F_26.3-%238A2BE2?style=flat-square&labelColor=9F9F9F
+
+
 [简体中文](zh_cn_README.md) | [Русский](ru_ru_README.md)
 
 **IBE-A-Editor** is a community-maintained fork of the original [IBE Editor](https://www.curseforge.com/minecraft/mc-mods/ibe-editor).
