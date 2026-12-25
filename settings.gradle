@@ -1,0 +1,14 @@
+pluginManagement {
+    repositories {
+        maven { url "https://maven.architectury.dev/" }
+        // Architectury Loom resolves its build tools from Fabric Maven.
+        maven { url "https://maven.fabricmc.net/" }
+        maven { url "https://maven.minecraftforge.net/" }
+        gradlePluginPortal()
+    }
+}
+
+include("common")
+include("forge")
+
+rootProject.name = "IBE-Editor"
