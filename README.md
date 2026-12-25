@@ -1,5 +1,7 @@
 # IBE-A-Editor
 
+[简体中文](zh_cn_README.md) | [Русский](ru_ru_README.md)
+
 **IBE-A-Editor** is a community-maintained fork of the original [IBE Editor](https://www.curseforge.com/minecraft/mc-mods/ibe-editor).
 
 - Original Author: skyecodes
@@ -17,7 +19,7 @@ This fork adds support for the following versions that were not available in the
 - Minecraft 26.3 NeoForge
 - Minecraft 26.2 NeoForge
 - Minecraft 1.21.1 NeoForge
-- Minecraft 1.12.2 NeoForge
+- Minecraft 1.12.2 Forge
 
 The original Minecraft 1.20.1 NeoForge version has also received functional improvements.
 

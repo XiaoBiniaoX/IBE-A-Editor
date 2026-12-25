@@ -17,7 +17,7 @@
 - Minecraft 26.3 NeoForge
 - Minecraft 26.2 NeoForge
 - Minecraft 1.21.1 NeoForge
-- Minecraft 1.12.2 NeoForge
+- Minecraft 1.12.2 Forge
 
 Кроме того, в оригинальную версию для Minecraft 1.20.1 NeoForge были внесены функциональные улучшения.
 
