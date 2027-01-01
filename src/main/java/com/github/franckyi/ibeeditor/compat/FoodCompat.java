@@ -1,0 +1,14 @@
+package com.github.franckyi.ibeeditor.compat;
+
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.ItemStack;
+
+public final class FoodCompat {
+    private FoodCompat() {
+    }
+
+    public static FoodProperties getFoodProperties(ItemStack stack, LivingEntity entity) {
+        return stack.getItem().getFoodProperties(stack, entity);
+    }
+}
