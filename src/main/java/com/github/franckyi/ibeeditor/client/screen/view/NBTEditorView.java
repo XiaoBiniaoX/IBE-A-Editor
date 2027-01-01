@@ -1,0 +1,242 @@
+package com.github.franckyi.ibeeditor.client.screen.view;
+
+import com.github.franckyi.databindings.api.ObservableList;
+import com.github.franckyi.guapi.api.node.*;
+import com.github.franckyi.guapi.api.node.builder.TexturedButtonBuilder;
+import com.github.franckyi.guapi.api.node.builder.TexturedToggleButtonBuilder;
+import com.github.franckyi.ibeeditor.client.ModTextures;
+import com.github.franckyi.ibeeditor.client.screen.model.NBTTagModel;
+import com.github.franckyi.ibeeditor.client.screen.mvc.NBTTagMVC;
+import com.github.franckyi.ibeeditor.common.ModTexts;
+import com.github.franckyi.ibeeditor.common.ModTexts.Nbt;
+import com.github.franckyi.guapi.api.Component;
+import net.minecraft.util.ResourceLocation;
+
+import java.util.function.Consumer;
+
+import static com.github.franckyi.guapi.api.GuapiHelper.*;
+
+public class NBTEditorView extends ScreenView {
+    private VBox main;
+    private TreeView<NBTTagModel> tagTree;
+    private HBox addButtons;
+    private TexturedButton addByteButton, addShortButton, addIntButton, addLongButton, addFloatButton,
+            addDoubleButton, addByteArrayButton, addStringButton, addListButton, addCompoundButton,
+            addIntArrayButton, addLongArrayButton, moveUpButton, moveDownButton, deleteButton,
+            cutButton, copyButton, pasteButton;
+    private TexturedToggleButton addButton;
+    private final ObservableList<ButtonType> visibleButtons = ObservableList.create();
+    private Consumer<ButtonType> onButtonClick = b -> {
+    };
+
+    public NBTEditorView() {
+        super();
+    }
+
+    @Override
+    public void build() {
+        super.build();
+        addButtons = hBox(addBox -> {
+            addBox.add(addByteButton = createAddTagButton(ButtonType.BYTE, Nbt.BYTE));
+            addBox.add(addShortButton = createAddTagButton(ButtonType.SHORT, Nbt.SHORT));
+            addBox.add(addIntButton = createAddTagButton(ButtonType.INT, Nbt.INT));
+            addBox.add(addLongButton = createAddTagButton(ButtonType.LONG, Nbt.LONG));
+            addBox.add(addFloatButton = createAddTagButton(ButtonType.FLOAT, Nbt.FLOAT));
+            addBox.add(addDoubleButton = createAddTagButton(ButtonType.DOUBLE, Nbt.DOUBLE));
+            addBox.add(addByteArrayButton = createAddTagButton(ButtonType.BYTE_ARRAY, Nbt.BYTE_ARRAY));
+            addBox.add(addStringButton = createAddTagButton(ButtonType.STRING, Nbt.STRING));
+            addBox.add(addListButton = createAddTagButton(ButtonType.LIST, Nbt.LIST));
+            addBox.add(addCompoundButton = createAddTagButton(ButtonType.COMPOUND, Nbt.COMPOUND));
+            addBox.add(addIntArrayButton = createAddTagButton(ButtonType.INT_ARRAY, Nbt.INT_ARRAY));
+            addBox.add(addLongArrayButton = createAddTagButton(ButtonType.LONG_ARRAY, Nbt.LONG_ARRAY));
+            addBox.spacing(2);
+        });
+        getEnabledButtons().addListener(this::updateEnabledButtons);
+        addButton.activeProperty().addListener(this::updateVisibleButtons);
+    }
+
+    private void updateVisibleButtons(boolean showButtons) {
+        if (showButtons) {
+            main.getChildren().add(1, addButtons);
+        } else {
+            main.getChildren().remove(addButtons);
+        }
+    }
+
+    @Override
+    protected Component getHeaderLabelText() {
+        return ModTexts.editorTitle("NBT");
+    }
+
+    @Override
+    protected Node createMain() {
+        return main = (VBox) super.createMain();
+    }
+
+    @Override
+    protected Node createButtonBar() {
+        Node res = super.createButtonBar();
+        buttonBarLeft.getChildren().addAll(
+                hBox(base -> {
+                    base.add(moveUpButton = createButtonFromType(ButtonType.MOVE_UP).disable());
+                    base.add(moveDownButton = createButtonFromType(ButtonType.MOVE_DOWN).disable());
+                    base.add(addButton = createToggleButtonFromType(ButtonType.ADD).disable());
+                    base.add(deleteButton = createButtonFromType(ButtonType.DELETE).disable());
+                    base.spacing(2);
+                }),
+                hBox(copyBox -> {
+                    copyBox.add(cutButton = createButtonFromType(ButtonType.CUT).disable());
+                    copyBox.add(copyButton = createButtonFromType(ButtonType.COPY).disable());
+                    copyBox.add(pasteButton = createButtonFromType(ButtonType.PASTE).disable());
+                    copyBox.spacing(2);
+                }),
+                hBox(expand -> {
+                    expand.add(createButton(ModTextures.COLLAPSE, ModTexts.COLLAPSE).action(this::collapseAll));
+                    expand.add(createButton(ModTextures.EXPAND, ModTexts.EXPAND).action(this::expandAll));
+                    expand.spacing(2);
+                }),
+                createButton(ModTextures.SCROLL_FOCUSED, ModTexts.SCROLL_FOCUSED).action(() -> tagTree.setScrollTo(getTagTree().getFocusedElement()))
+        );
+        return res;
+    }
+
+    @Override
+    protected Node createEditor() {
+        return tagTree = treeView(NBTTagModel.class).showRoot().itemHeight(20).childrenFocusable().padding(5).renderer(item -> mvc(NBTTagMVC.INSTANCE, item));
+    }
+
+    private void expandAll() {
+        getTagTree().getRoot().flattened().forEach(tagModel -> tagModel.setExpanded(true));
+        getTagTree().getRoot().setChildrenChanged(true);
+    }
+
+    private void collapseAll() {
+        getTagTree().getRoot().flattened().forEach(tagModel -> tagModel.setExpanded(false));
+        getTagTree().getRoot().setChildrenChanged(true);
+    }
+
+    public TreeView<NBTTagModel> getTagTree() {
+        return tagTree;
+    }
+
+    public ObservableList<ButtonType> getEnabledButtons() {
+        return visibleButtons;
+    }
+
+    public void setOnButtonClick(Consumer<ButtonType> action) {
+        this.onButtonClick = action;
+    }
+
+    public Toggle getAddTagButton() {
+        return addButton;
+    }
+
+    private TexturedButtonBuilder createButtonFromType(ButtonType type) {
+        return createButtonFromType(type, type.getText());
+    }
+
+    private TexturedButtonBuilder createButtonFromType(ButtonType type, Component tooltipText) {
+        return createButton(type.getTextureId(), tooltipText).action(() -> onButtonClick.accept(type));
+    }
+
+    private TexturedToggleButtonBuilder createToggleButtonFromType(ButtonType type) {
+        return texturedToggleButton(type.getTextureId(), 16, 16, false)
+                .tooltip(type.getText()).action(() -> onButtonClick.accept(type));
+    }
+
+    private TexturedButtonBuilder createAddTagButton(ButtonType type, Component tagName) {
+        return createButtonFromType(type, translated("ibeeditor.gui.add_tag", tagName).setStyle(tagName.getStyle()));
+    }
+
+    private void updateEnabledButtons() {
+        for (ButtonType type : ButtonType.CAN_DISABLE) {
+            getButton(type).setDisable(!getEnabledButtons().contains(type));
+        }
+    }
+
+    private TexturedButton getButton(ButtonType buttonType) {
+        switch (buttonType) {
+            case BYTE: return addByteButton;
+            case SHORT: return addShortButton;
+            case INT: return addIntButton;
+            case LONG: return addLongButton;
+            case FLOAT: return addFloatButton;
+            case DOUBLE: return addDoubleButton;
+            case BYTE_ARRAY: return addByteArrayButton;
+            case STRING: return addStringButton;
+            case LIST: return addListButton;
+            case COMPOUND: return addCompoundButton;
+            case INT_ARRAY: return addIntArrayButton;
+            case LONG_ARRAY: return addLongArrayButton;
+            case MOVE_UP: return moveUpButton;
+            case MOVE_DOWN: return moveDownButton;
+            case ADD: return addButton;
+            case DELETE: return deleteButton;
+            case CUT: return cutButton;
+            case COPY: return copyButton;
+            case PASTE: return pasteButton;
+            default: throw new IllegalArgumentException();
+        }
+    }
+
+    public enum ButtonType {
+        BYTE(ModTextures.BYTE_TAG_ADD, (byte) 1),
+        SHORT(ModTextures.SHORT_TAG_ADD, (byte) 2),
+        INT(ModTextures.INT_TAG_ADD, (byte) 3),
+        LONG(ModTextures.LONG_TAG_ADD, (byte) 4),
+        FLOAT(ModTextures.FLOAT_TAG_ADD, (byte) 5),
+        DOUBLE(ModTextures.DOUBLE_TAG_ADD, (byte) 6),
+        BYTE_ARRAY(ModTextures.BYTE_ARRAY_TAG_ADD, (byte) 7),
+        STRING(ModTextures.STRING_TAG_ADD, (byte) 8),
+        LIST(ModTextures.LIST_TAG_ADD, (byte) 9),
+        COMPOUND(ModTextures.COMPOUND_TAG_ADD, (byte) 10),
+        INT_ARRAY(ModTextures.INT_ARRAY_TAG_ADD, (byte) 11),
+        LONG_ARRAY(ModTextures.LONG_ARRAY_TAG_ADD, (byte) 12),
+        MOVE_UP(ModTextures.MOVE_UP, ModTexts.MOVE_UP),
+        MOVE_DOWN(ModTextures.MOVE_DOWN, ModTexts.MOVE_DOWN),
+        ADD(ModTextures.ADD, ModTexts.ADD),
+        DELETE(ModTextures.REMOVE, ModTexts.REMOVE),
+        CUT(ModTextures.CUT, ModTexts.CUT),
+        COPY(ModTextures.COPY, ModTexts.COPY),
+        PASTE(ModTextures.PASTE, ModTexts.PASTE);
+
+        public static final ButtonType[] CAN_DISABLE = new ButtonType[]{
+                MOVE_UP,
+                MOVE_DOWN,
+                ADD,
+                DELETE,
+                CUT,
+                COPY,
+                PASTE
+        };
+        private final ResourceLocation textureId;
+        private final byte type;
+        private final Component text;
+
+        ButtonType(ResourceLocation textureId, int type, Component text) {
+            this.textureId = textureId;
+            this.type = (byte) type;
+            this.text = text;
+        }
+
+        ButtonType(ResourceLocation textureId, int type) {
+            this(textureId, type, null);
+        }
+
+        ButtonType(ResourceLocation textureId, Component text) {
+            this(textureId, -1, text);
+        }
+
+        public byte getType() {
+            return type;
+        }
+
+        public ResourceLocation getTextureId() {
+            return textureId;
+        }
+
+        public Component getText() {
+            return text;
+        }
+    }
+}
